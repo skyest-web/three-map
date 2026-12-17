@@ -1,0 +1,562 @@
+{
+  "mapId": "liuchang",
+  "buildings": [
+    {
+      "id": "liuchang-b1",
+      "name": "第一作业区·一次变",
+      "type": "gateway",
+      "x": 209.08,
+      "y": 852.69,
+      "z": 2,
+      "scale": 1.45,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d2"
+      }
+    },
+    {
+      "id": "liuchang-b2",
+      "name": "第六作业区·二次变",
+      "type": "gateway",
+      "x": 170.7,
+      "y": 1038.94,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d1"
+      }
+    },
+    {
+      "id": "liuchang-b3",
+      "name": "第二作业区·二次变",
+      "type": "gateway",
+      "x": 350.87,
+      "y": 648.53,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d3"
+      }
+    },
+    {
+      "id": "liuchang-b4",
+      "name": "第五作业区·二次变",
+      "type": "gateway",
+      "x": 423.6,
+      "y": 350.2,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d4"
+      }
+    },
+    {
+      "id": "liuchang-b5",
+      "name": "第四作业区·二次变",
+      "type": "gateway",
+      "x": 549.19,
+      "y": 772.11,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d5"
+      }
+    },
+    {
+      "id": "liuchang-b6",
+      "name": "第三作业区·二次变",
+      "type": "gateway",
+      "x": 583.22,
+      "y": 426.2,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d6"
+      }
+    },
+    {
+      "id": "liuchang-grid",
+      "name": "国网高家变",
+      "type": "nationalStation",
+      "x": 752,
+      "y": 96,
+      "z": 2,
+      "scale": 1.5,
+      "rot": 135,
+      "status": "normal",
+      "color": "#e8b45a",
+      "selectColor": "#ffd98c",
+      "meta": {
+        "districtId": "d6",
+        "offMap": true,
+        "label": true,
+        "labelY": 2.85,
+        "cap": "汇集 2,500 MW · 容量 3,600 MVA"
+      }
+    },
+    {
+      "id": "liuchang-d1-wind",
+      "name": "第六作业区·风电场",
+      "type": "windCluster",
+      "x": 80.59,
+      "y": 1074.18,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d1"
+      }
+    },
+    {
+      "id": "liuchang-d1-solar",
+      "name": "第六作业区·光伏场",
+      "type": "solarCluster",
+      "x": 243.79,
+      "y": 931.38,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d1"
+      }
+    },
+    {
+      "id": "liuchang-d2-wind",
+      "name": "第一作业区·风电场",
+      "type": "windCluster",
+      "x": 429.8,
+      "y": 840.54,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d2"
+      }
+    },
+    {
+      "id": "liuchang-d2-solar",
+      "name": "第一作业区·光伏场",
+      "type": "solarCluster",
+      "x": 191.8,
+      "y": 711.34,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d2"
+      }
+    },
+    {
+      "id": "liuchang-d3-wind",
+      "name": "第二作业区·风电场",
+      "type": "windCluster",
+      "x": 439.97,
+      "y": 451.21,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d3"
+      }
+    },
+    {
+      "id": "liuchang-d3-solar",
+      "name": "第二作业区·光伏场",
+      "type": "solarCluster",
+      "x": 290.37,
+      "y": 594.01,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d3"
+      }
+    },
+    {
+      "id": "liuchang-d4-wind",
+      "name": "第五作业区·风电场",
+      "type": "windCluster",
+      "x": 506.98,
+      "y": 133.62,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d4"
+      }
+    },
+    {
+      "id": "liuchang-d4-solar",
+      "name": "第五作业区·光伏场",
+      "type": "solarCluster",
+      "x": 370.98,
+      "y": 303.62,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d4"
+      }
+    },
+    {
+      "id": "liuchang-d5-wind",
+      "name": "第四作业区·风电场",
+      "type": "windCluster",
+      "x": 534.32,
+      "y": 491,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d5"
+      }
+    },
+    {
+      "id": "liuchang-d5-solar",
+      "name": "第四作业区·光伏场",
+      "type": "solarCluster",
+      "x": 547.92,
+      "y": 769.8,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d5"
+      }
+    },
+    {
+      "id": "liuchang-d6-wind",
+      "name": "第三作业区·风电场",
+      "type": "windCluster",
+      "x": 623.57,
+      "y": 98.27,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d6"
+      }
+    },
+    {
+      "id": "liuchang-d6-solar",
+      "name": "第三作业区·光伏场",
+      "type": "solarCluster",
+      "x": 623.57,
+      "y": 390.67,
+      "z": 3,
+      "scale": 1.25,
+      "rot": 0,
+      "status": "normal",
+      "meta": {
+        "districtId": "d6"
+      }
+    },
+    {
+      "id": "liuchang-pv1",
+      "name": "六厂喇五G西北光伏电站",
+      "type": "solarCluster",
+      "x": 118.2,
+      "y": 945.6,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 15,
+      "status": "normal",
+      "meta": {
+        "districtId": "d1"
+      }
+    },
+    {
+      "id": "liuchang-pv2",
+      "name": "六厂喇五G地面污水光伏电站",
+      "type": "solarCluster",
+      "x": 300.2,
+      "y": 748.3,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 45,
+      "status": "normal",
+      "meta": {
+        "districtId": "d2"
+      }
+    },
+    {
+      "id": "liuchang-pv3",
+      "name": "喇III-1G西干南光伏电站",
+      "type": "solarCluster",
+      "x": 340.4,
+      "y": 502.4,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 80,
+      "status": "normal",
+      "meta": {
+        "districtId": "d3"
+      }
+    },
+    {
+      "id": "liuchang-pv4",
+      "name": "喇III-1G南干线光伏电站",
+      "type": "solarCluster",
+      "x": 459.4,
+      "y": 228,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 120,
+      "status": "normal",
+      "meta": {
+        "districtId": "d4"
+      }
+    },
+    {
+      "id": "liuchang-pv5",
+      "name": "喇三G十四排光伏电站",
+      "type": "solarCluster",
+      "x": 644.2,
+      "y": 700.1,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 160,
+      "status": "normal",
+      "meta": {
+        "districtId": "d5"
+      }
+    },
+    {
+      "id": "liuchang-pv6",
+      "name": "喇十六G专线甲光伏电站",
+      "type": "solarCluster",
+      "x": 583,
+      "y": 203.7,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 200,
+      "status": "normal",
+      "meta": {
+        "districtId": "d6"
+      }
+    },
+    {
+      "id": "liuchang-wf1",
+      "name": "高家风电场",
+      "type": "windCluster",
+      "x": 328.8,
+      "y": 871.4,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 25,
+      "status": "normal",
+      "meta": {
+        "districtId": "d2"
+      }
+    },
+    {
+      "id": "liuchang-wf2",
+      "name": "高家二期风电场",
+      "type": "windCluster",
+      "x": 435.8,
+      "y": 850.2,
+      "z": 2,
+      "scale": 1.25,
+      "rot": 70,
+      "status": "normal",
+      "meta": {
+        "districtId": "d2"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "liuchang-b1",
+      "to": "liuchang-b2",
+      "lift": 2.8,
+      "radius": 0.06,
+      "speed": 0.28,
+      "opacity": 0.7,
+      "color": "#5cf7cd"
+    },
+    {
+      "from": "liuchang-b1",
+      "to": "liuchang-b3",
+      "lift": 2.8,
+      "radius": 0.06,
+      "speed": 0.3,
+      "opacity": 0.7,
+      "color": "#5cf7cd"
+    },
+    {
+      "from": "liuchang-b1",
+      "to": "liuchang-b4",
+      "lift": 2.8,
+      "radius": 0.06,
+      "speed": 0.26,
+      "opacity": 0.7,
+      "color": "#5cf7cd"
+    },
+    {
+      "from": "liuchang-b1",
+      "to": "liuchang-b5",
+      "lift": 2.8,
+      "radius": 0.06,
+      "speed": 0.32,
+      "opacity": 0.7,
+      "color": "#5cf7cd"
+    },
+    {
+      "from": "liuchang-b1",
+      "to": "liuchang-b6",
+      "lift": 2.8,
+      "radius": 0.06,
+      "speed": 0.24,
+      "opacity": 0.7,
+      "color": "#5cf7cd"
+    },
+    {
+      "from": "liuchang-pv1",
+      "to": "liuchang-b2",
+      "lift": 2.2,
+      "radius": 0.045,
+      "speed": 0.26,
+      "opacity": 0.55,
+      "color": "#58a6ff"
+    },
+    {
+      "from": "liuchang-pv2",
+      "to": "liuchang-b1",
+      "lift": 2.2,
+      "radius": 0.045,
+      "speed": 0.26,
+      "opacity": 0.55,
+      "color": "#58a6ff"
+    },
+    {
+      "from": "liuchang-pv3",
+      "to": "liuchang-b3",
+      "lift": 2.2,
+      "radius": 0.045,
+      "speed": 0.26,
+      "opacity": 0.55,
+      "color": "#58a6ff"
+    },
+    {
+      "from": "liuchang-pv4",
+      "to": "liuchang-b4",
+      "lift": 2.2,
+      "radius": 0.045,
+      "speed": 0.26,
+      "opacity": 0.55,
+      "color": "#58a6ff"
+    },
+    {
+      "from": "liuchang-pv5",
+      "to": "liuchang-b5",
+      "lift": 2.2,
+      "radius": 0.045,
+      "speed": 0.26,
+      "opacity": 0.55,
+      "color": "#58a6ff"
+    },
+    {
+      "from": "liuchang-pv6",
+      "to": "liuchang-b6",
+      "lift": 2.2,
+      "radius": 0.045,
+      "speed": 0.26,
+      "opacity": 0.55,
+      "color": "#58a6ff"
+    },
+    {
+      "from": "liuchang-wf1",
+      "to": "liuchang-b1",
+      "lift": 2.5,
+      "radius": 0.05,
+      "speed": 0.22,
+      "opacity": 0.6,
+      "color": "#ffb648"
+    },
+    {
+      "from": "liuchang-wf2",
+      "to": "liuchang-b1",
+      "lift": 2.5,
+      "radius": 0.05,
+      "speed": 0.22,
+      "opacity": 0.6,
+      "color": "#ffb648"
+    },
+    {
+      "from": "liuchang-grid",
+      "to": "liuchang-b2",
+      "lift": 3.0,
+      "radius": 0.055,
+      "speed": 0.24,
+      "opacity": 0.8,
+      "color": "#e8b45a"
+    },
+    {
+      "from": "liuchang-grid",
+      "to": "liuchang-b1",
+      "lift": 3.0,
+      "radius": 0.055,
+      "speed": 0.26,
+      "opacity": 0.8,
+      "color": "#e8b45a"
+    },
+    {
+      "from": "liuchang-grid",
+      "to": "liuchang-b3",
+      "lift": 3.0,
+      "radius": 0.055,
+      "speed": 0.28,
+      "opacity": 0.8,
+      "color": "#e8b45a"
+    },
+    {
+      "from": "liuchang-grid",
+      "to": "liuchang-b4",
+      "lift": 3.0,
+      "radius": 0.055,
+      "speed": 0.3,
+      "opacity": 0.8,
+      "color": "#e8b45a"
+    },
+    {
+      "from": "liuchang-grid",
+      "to": "liuchang-b5",
+      "lift": 3.0,
+      "radius": 0.055,
+      "speed": 0.32,
+      "opacity": 0.8,
+      "color": "#e8b45a"
+    },
+    {
+      "from": "liuchang-grid",
+      "to": "liuchang-b6",
+      "lift": 3.0,
+      "radius": 0.055,
+      "speed": 0.34,
+      "opacity": 0.8,
+      "color": "#e8b45a"
+    }
+  ]
+}

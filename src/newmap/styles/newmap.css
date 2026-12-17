@@ -1,0 +1,529 @@
+/**
+ * newmap.css —— 新地图模块的样式（舞台 + 标签层 + 地图内控件）
+ *
+ * 全部选择器以 nm- 前缀开头，不与现有工程的 class 冲突。
+ * 颜色优先取 tokens.css 的变量，取不到时用同值字面量兜底
+ * （newmap 舞台是独立的整屏舞台，不依赖 .app-shell 的缩放体系）。
+ */
+
+.nm-stage {
+  --nm-cyan: var(--c-cyan, #58e8ff);
+  --nm-text: var(--c-text, #e9fbff);
+  --nm-sub: var(--c-sub, #7da6b5);
+  --nm-panel: rgba(4, 19, 29, 0.62);
+  --nm-line: rgba(88, 232, 255, 0.16);
+  --nm-line-hi: rgba(88, 232, 255, 0.42);
+  --nm-mint: var(--c-normal, #3cf0b6);
+  --nm-dur: 180ms;
+  --nm-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #020913;
+  color: var(--nm-text);
+  font-family: var(--font-base, "Microsoft YaHei", "微软雅黑", sans-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nm-stage__host {
+  position: absolute;
+  inset: 0;
+}
+
+.nm-stage__host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* 四周暗角：把视线收向地图中心，同时压住 HUD 与地图的交界 */
+.nm-stage__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 62% 70% at 50% 46%, rgba(0, 0, 0, 0) 46%, rgba(0, 6, 12, 0.42) 82%, rgba(0, 4, 8, 0.78) 100%);
+}
+
+/* ── 标签层 ─────────────────────────────────────────────── */
+.nm-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nm-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 8px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #d6f6ff;
+  background: rgba(3, 16, 28, 0.66);
+  border: 1px solid rgba(88, 232, 255, 0.22);
+  border-radius: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition:
+    color var(--nm-dur) var(--nm-ease),
+    background-color var(--nm-dur) var(--nm-ease),
+    border-color var(--nm-dur) var(--nm-ease),
+    scale var(--nm-dur) var(--nm-ease),
+    box-shadow var(--nm-dur) var(--nm-ease);
+}
+
+.nm-label::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nm-cyan);
+  box-shadow: 0 0 6px var(--nm-cyan);
+  transition: scale var(--nm-dur) var(--nm-ease);
+}
+
+.nm-label:hover,
+.nm-label.is-hover {
+  color: #ffffff;
+  background: rgba(8, 44, 66, 0.86);
+  border-color: var(--nm-line-hi);
+  box-shadow: 0 0 14px rgba(88, 232, 255, 0.24);
+  scale: 1.07;
+}
+
+.nm-label.is-hover::before {
+  scale: 1.5;
+}
+
+.nm-label.is-selected {
+  color: #02131c;
+  background: var(--nm-cyan);
+  border-color: #c8f6ff;
+  box-shadow: 0 0 18px rgba(88, 232, 255, 0.45);
+  scale: 1.1;
+}
+
+.nm-label.is-selected::before {
+  background: #02131c;
+  box-shadow: none;
+}
+
+.nm-label.is-dim {
+  color: rgba(125, 166, 181, 0.55);
+  border-color: rgba(88, 232, 255, 0.08);
+  background: rgba(3, 16, 28, 0.4);
+}
+
+.nm-label.is-dim::before {
+  background: rgba(125, 166, 181, 0.5);
+  box-shadow: none;
+}
+
+/* ── 建筑悬停提示 ───────────────────────────────────────── */
+.nm-btips {
+  position: absolute;
+  inset: 0;
+  /* 高于 HUD（z-index 5）：提示是临时信息，被地图条盖住就读不到了；
+     pointer-events: none 保证它盖在按钮上时也不挡点击 */
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nm-btip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 280px;
+  padding: 6px 10px 7px;
+  color: var(--nm-text);
+  background: rgba(3, 16, 28, 0.92);
+  border: 1px solid var(--nm-line-hi);
+  border-radius: 4px;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.46),
+    0 0 14px rgba(88, 232, 255, 0.16);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  /* 只过渡显隐，不过渡位置：镜头在动时提示必须紧跟锚点 */
+  transition:
+    opacity 140ms var(--nm-ease),
+    visibility 0s linear 140ms;
+}
+
+.nm-btip.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 140ms var(--nm-ease),
+    visibility 0s;
+}
+
+.nm-btip__name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.nm-btip__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--nm-sub);
+}
+
+.nm-btip__tag {
+  padding: 0 5px;
+  line-height: 16px;
+  color: #bfefff;
+  border: 1px solid rgba(88, 232, 255, 0.24);
+  border-radius: 2px;
+}
+
+.nm-btip__tag.is-auto {
+  color: rgba(125, 166, 181, 0.85);
+  border-color: rgba(88, 232, 255, 0.12);
+}
+
+/* 地图外的建筑：与「所属区块」区分开，用暖色描边 */
+.nm-btip__tag.is-off {
+  color: #ffd98c;
+  border-color: rgba(232, 180, 90, 0.42);
+}
+
+.nm-btip__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nm-btip__status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* 状态三态色：与 engine/util.js 的 STATUS_COLOR 保持一致 */
+.nm-btip__status.is-normal {
+  color: #3cf0b6;
+}
+
+.nm-btip__status.is-warn {
+  color: #ffb648;
+}
+
+.nm-btip__status.is-limit {
+  color: #ff5a6a;
+}
+
+.nm-btip__host {
+  color: var(--nm-sub);
+}
+
+/* 锚点定位环：提示框被夹到别处时，仍能看出指的是哪栋建筑 */
+.nm-btip__pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1px solid var(--nm-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(88, 232, 255, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    opacity 140ms var(--nm-ease),
+    visibility 0s linear 140ms;
+}
+
+.nm-btip__pin.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 140ms var(--nm-ease),
+    visibility 0s;
+}
+
+.nm-btip__pin::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--nm-cyan);
+}
+
+/* ── HUD 通用 ───────────────────────────────────────────── */
+.nm-hud {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nm-card {
+  background: var(--nm-panel);
+  border: 1px solid var(--nm-line);
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+}
+
+.nm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--nm-sub);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    color var(--nm-dur) var(--nm-ease),
+    background-color var(--nm-dur) var(--nm-ease),
+    border-color var(--nm-dur) var(--nm-ease);
+}
+
+.nm-btn:hover {
+  color: var(--nm-text);
+  background: rgba(88, 232, 255, 0.08);
+}
+
+.nm-btn.is-on {
+  color: var(--nm-cyan);
+  background: rgba(88, 232, 255, 0.12);
+  border-color: var(--nm-line-hi);
+}
+
+.nm-btn:focus-visible {
+  outline: 1px solid var(--nm-cyan);
+  outline-offset: 1px;
+}
+
+/* ── 左上：标题 ─────────────────────────────────────────── */
+.nm-title {
+  top: 18px;
+  left: 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.nm-title__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 12px;
+}
+
+.nm-title__bar {
+  width: 3px;
+  height: 26px;
+  background: var(--nm-cyan);
+  box-shadow: 0 0 10px var(--nm-cyan);
+  border-radius: 2px;
+}
+
+.nm-title__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nm-title__name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--nm-text);
+}
+
+.nm-title__meta {
+  font-size: 11px;
+  color: var(--nm-sub);
+}
+
+.nm-title__meta b {
+  font-weight: 500;
+  color: var(--nm-cyan);
+}
+
+/* ── 顶部居中：地图切换 ─────────────────────────────────── */
+.nm-maps {
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 560px);
+  padding: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+}
+
+.nm-maps .nm-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+/* ── 底部居中：视角 ─────────────────────────────────────── */
+.nm-views {
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  gap: 2px;
+}
+
+.nm-views .nm-btn {
+  min-width: 52px;
+}
+
+/* ── 左下：图层 ─────────────────────────────────────────── */
+.nm-layers {
+  left: 20px;
+  bottom: 22px;
+  padding: 4px;
+  gap: 2px;
+}
+
+.nm-layers .nm-btn::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  transition: background-color var(--nm-dur) var(--nm-ease);
+}
+
+.nm-layers .nm-btn.is-on::before {
+  background: currentColor;
+}
+
+/* ── 右侧：指南针 + 缩放 ────────────────────────────────── */
+.nm-side {
+  right: 20px;
+  bottom: 22px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nm-compass {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  position: relative;
+}
+
+.nm-compass svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 90ms linear;
+}
+
+.nm-zoom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4px;
+  gap: 2px;
+}
+
+.nm-zoom__gauge {
+  position: relative;
+  height: 3px;
+  margin: 2px 4px 4px;
+  background: rgba(88, 232, 255, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.nm-zoom__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--nm-cyan);
+  transform-origin: left center;
+  transform: scaleX(0.5);
+  transition: transform 90ms linear;
+}
+
+/* ── 右下：操作提示 ─────────────────────────────────────── */
+.nm-hint {
+  right: 20px;
+  top: 18px;
+  padding: 7px 12px;
+  font-size: 11px;
+  color: var(--nm-sub);
+  letter-spacing: 0.02em;
+}
+
+.nm-hint kbd {
+  display: inline-block;
+  padding: 0 5px;
+  margin: 0 2px;
+  font: inherit;
+  font-size: 10.5px;
+  color: var(--nm-text);
+  background: rgba(88, 232, 255, 0.1);
+  border: 1px solid var(--nm-line);
+  border-radius: 2px;
+}
+
+.nm-fps {
+  position: absolute;
+  left: 20px;
+  top: 74px;
+  z-index: 5;
+  font-size: 11px;
+  color: rgba(125, 166, 181, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1180px) {
+  .nm-hint {
+    display: none;
+  }
+  .nm-maps {
+    max-width: calc(100% - 40px);
+    top: 78px;
+  }
+  /* 窄屏：图层条让到视角条上面一行，避免两条互相压住 */
+  .nm-layers {
+    bottom: 70px;
+  }
+}

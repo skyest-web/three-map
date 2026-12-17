@@ -1,0 +1,36 @@
+{
+  "mapId": "caiyouchangqu",
+  "buildings": [
+    {
+      "id": "caiyouchangqu-x10",
+      "name": "国网高家变",
+      "type": "nationalStation",
+      "x": 720,
+      "y": 80,
+      "z": 1,
+      "scale": 1.6,
+      "rot": 135,
+      "status": "normal",
+      "color": "#e8b45a",
+      "selectColor": "#ffd98c",
+      "meta": {
+        "districtId": "d16",
+        "offMap": true,
+        "label": true,
+        "labelY": 3.05,
+        "cap": "汇集 2,500 MW · 容量 3,600 MVA"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "caiyouchangqu-x10",
+      "toDistrict": "d16",
+      "lift": 2.6,
+      "radius": 0.05,
+      "speed": 0.22,
+      "opacity": 0.75,
+      "color": "#e8b45a"
+    }
+  ]
+}

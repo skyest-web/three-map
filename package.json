@@ -1,0 +1,21 @@
+{
+  "name": "newmap",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "新地图交互效果模块（独立工程）：板块棱柱 + 卫星底纹 + 标记 + 标签 + 建筑",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "node tools/lint-web.mjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.7"
+  }
+}
