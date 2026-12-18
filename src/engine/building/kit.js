@@ -51,16 +51,49 @@ function srgb(v) {
  *   opts.ringOpacity    外环基础透明度，默认 0.6
  * @returns {THREE.CanvasTexture}
  */
+
+/**
+ * 画布文字（电压等级 / 单位小字）的字号：相对 pad 边长的比例（原始基准值）。
+ * 只改字号比例，排版位置与绘制逻辑保持不变。
+ */
+const PAD_FONT = { voltage: 0.085, label: 0.048 };
+
+/** 画布文字的额外分辨率倍数（跟随 --app-scale，2K / 4K 下不糊） */
+let padTextScale = 1;
+/** 仍然存活的 pad 纹理：缩放档位变化时统一重绘 */
+const padTextures = new Set();
+
+/** 当前画布文字分辨率倍数 */
+export function getPadTextScale() {
+  return padTextScale;
+}
+
+/**
+ * 设置画布文字分辨率倍数并重绘所有存活纹理。
+ * 由 newmap 层在 --app-scale 变化时调用（1 / 1.25 / 2）。
+ */
+export function setPadTextScale(scale) {
+  const next = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  if (next === padTextScale) return;
+  padTextScale = next;
+  for (const rec of [...padTextures]) rec.redraw();
+}
+
 export function makeTechPadTexture(opts = {}) {
-  const size = clamp(Math.round(num(opts.size, 384)), 64, 512);
+  const baseSize = clamp(Math.round(num(opts.size, 384)), 64, 512);
   const color = opts.color === undefined ? DEFAULT_COLOR.station : opts.color;
   const symbol = opts.symbol || "station";
   const ringOpacity = num(opts.ringOpacity, 0.6);
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
   const g = canvas.getContext("2d");
-  const C = size / 2;
-  const R = size * 0.5;
+  let tex = null;
+
+  function draw() {
+    // 分辨率跟随缩放系数：文字与刻度在 2K / 4K 下保持清晰
+    const size = clamp(Math.round(baseSize * padTextScale), 64, 1024);
+    canvas.width = canvas.height = size;
+    const C = size / 2;
+    const R = size * 0.5;
 
   // 内圈暗底
   const base = g.createRadialGradient(C, C, R * 0.08, C, C, R);
@@ -163,21 +196,30 @@ export function makeTechPadTexture(opts = {}) {
     g.textBaseline = "middle";
     g.fillStyle = cssOf(0xe8fff9, 0.88);
     if (voltage) {
-      g.font = `600 ${Math.round(size * 0.085)}px "Microsoft YaHei", sans-serif`;
+      g.font = `600 ${Math.round(size * PAD_FONT.voltage)}px "Microsoft YaHei", sans-serif`;
       g.fillText(voltage, C, C + R * 0.4);
     }
     if (label) {
       g.fillStyle = cssOf(color, 0.7);
-      g.font = `500 ${Math.round(size * 0.048)}px "Microsoft YaHei", sans-serif`;
+      g.font = `500 ${Math.round(size * PAD_FONT.label)}px "Microsoft YaHei", sans-serif`;
       g.fillText(label, C, C + R * 0.4 + size * (voltage ? 0.075 : 0.0));
     }
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
+    if (tex) tex.needsUpdate = true;
+  }
+
+  draw();
+
+  tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   tex.center.set(0.5, 0.5);
   tex.needsUpdate = true;
+
+  const rec = { redraw: draw };
+  padTextures.add(rec);
+  tex.addEventListener?.("dispose", () => padTextures.delete(rec));
   return tex;
 }
 

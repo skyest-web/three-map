@@ -24,6 +24,7 @@ import * as THREE from "three";
 
 import { fetchBuildings } from "@/api/buildings.js";
 import { fetchMapGeometry, mapIndex } from "@/api/geometry.js";
+import { setPadTextScale } from "@/engine/building/kit.js";
 
 import { CFG } from "./config.js";
 import { createCameraRig } from "./core/cameraRig.js";
@@ -31,6 +32,7 @@ import { createControls } from "./core/controls.js";
 import { createPicking } from "./core/picking.js";
 import { createRenderer } from "./core/renderer.js";
 import { easeInOutCubic } from "./core/tween.js";
+import { getViewScale, onViewScaleChange, watchViewScale } from "./core/viewScale.js";
 import { createBuildings } from "./world/buildings.js";
 import { createBuildingTip } from "./world/buildingTip.js";
 import { createEnv } from "./world/env.js";
@@ -49,6 +51,12 @@ export function createNewMap(host, opt = {}) {
   const rig = createCameraRig(camera);
   const env = createEnv(scene);
   env.setPixelRatio(renderer.getPixelRatio());
+
+  // ── 全局缩放系数（--app-scale）────────────────────────────
+  // DOM 文字靠 body 的 zoom 放大；画布文字纹理与渲染缓冲不受 zoom 影响，
+  // 必须自己跟随同一个系数，否则 2K / 4K 下字号比例与清晰度都会不对。
+  const stopWatchScale = watchViewScale();
+  setPadTextScale(getViewScale());
 
   // ── 卫星底纹（大庆）──────────────────────────────────────
   // 异步解码：首屏不等图，解码完成后由 update() 平滑淡入顶面
@@ -141,6 +149,13 @@ export function createNewMap(host, opt = {}) {
 
   // ── 建筑悬停提示（单个 DOM 元素，跟着鼠标下的建筑走）──────
   const buildingTip = createBuildingTip(host);
+
+  // 缩放档位切换：画布文字纹理重绘、渲染缓冲与星点像素比同步
+  const offViewScale = onViewScaleChange((scale) => {
+    setPadTextScale(scale);
+    resize();
+    env.setPixelRatio(renderer.getPixelRatio());
+  });
 
   // ── 拾取 ────────────────────────────────────────────────
   const picking = createPicking({
@@ -796,6 +811,8 @@ export function createNewMap(host, opt = {}) {
   function dispose() {
     disposed = true;
     cancelAnimationFrame(rafId);
+    offViewScale();
+    stopWatchScale();
     renderer.domElement.removeEventListener("pointermove", onPointerMove);
     renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
     controls.dispose();

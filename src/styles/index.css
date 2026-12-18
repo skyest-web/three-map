@@ -1,0 +1,43 @@
+/**
+ * index.css —— 全局样式：全站等比缩放式分辨率自适应
+ *
+ * 基准：1920×1080（1K）。
+ * 方案：body 作为逻辑画布，尺寸 = 视口 / --app-scale，再用 zoom 放大回整个视口。
+ *      业务组件与第三方组件库随 body 的 zoom 一起缩放，组件内部不写 100vh / 100vw。
+ */
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+html {
+  background: var(--color-bg, #020913);
+  /* 根字号：浏览器默认 16px */
+  font-size: var(--font-size-root, 16px);
+  /* 禁止浏览器按视口自动放大/缩小文字：字号只由我们的令牌与 --app-scale 决定 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  /* 必须保留：Element Plus 等 teleport 到 body 的弹层依赖它换算 zoom 后的定位坐标 */
+  position: relative;
+
+  /* 逻辑画布：视口 / 缩放系数；视觉尺寸再由 zoom 放大回整个视口 */
+  width: calc(100vw / var(--app-scale));
+  height: calc(100vh / var(--app-scale));
+  overflow: hidden;
+  zoom: var(--app-scale);
+
+  background: var(--color-bg, #020913);
+  color: var(--color-text, #e9fbff);
+  font-family: var(--font-family-base, "Microsoft YaHei", "微软雅黑", sans-serif);
+  font-size: var(--font-size-md, 13px);
+  line-height: 1.45;
+}

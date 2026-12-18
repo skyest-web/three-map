@@ -11,11 +11,14 @@
     "lint": "node tools/lint-web.mjs"
   },
   "dependencies": {
+    "echarts": "^6.1.0",
+    "echarts-gl": "^2.1.0",
     "three": "^0.180.0",
     "vue": "^3.5.13"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
+    "less": "^4.9.1",
     "vite": "^6.0.7"
   }
 }

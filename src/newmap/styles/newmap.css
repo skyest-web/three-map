@@ -17,6 +17,16 @@
   --nm-dur: 180ms;
   --nm-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
+  /* 四边发光（静态画框 .nm-stage__edge 与呼吸光晕 .nm-stage__edge-halo 共用） */
+  --nm-edge-rgb: 88, 232, 255;
+  --nm-edge-width: 52px; /* 光晕向内扩散的宽度 */
+  --nm-edge-line: 0.78; /* 贴边亮线不透明度 */
+  --nm-edge-glow: 0.42; /* 光晕贴边处不透明度 */
+  --nm-edge-corner: 0.26; /* 四角额外叠加的不透明度 */
+  --nm-edge-breathe-dur: 2.4s; /* 呼吸周期 */
+  --nm-edge-breathe-min: 0.4; /* 呼吸最暗处的不透明度 */
+  --nm-edge-breathe-scale: 1.02; /* 呼吸最暗处的外扩比例：光晕向屏外退 */
+
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -50,6 +60,77 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 62% 70% at 50% 46%, rgba(0, 0, 0, 0) 46%, rgba(0, 6, 12, 0.42) 82%, rgba(0, 4, 8, 0.78) 100%);
+}
+
+/* ── 四边发光 ───────────────────────────────────────────────
+   节奏与形态参考 WorkBuddy 自身预览框的呼吸发光
+   （.cu-desktop__box--agent:after + @keyframes cu-desktop-breathe：
+     贴边内发光，opacity .4 ↔ 1，2.4s ease-in-out 无限循环）。
+   缩放按 WorkBuddy 脉冲动画的同相位惯例（亮 = 大、暗 = 小）叠加在光晕层上。
+
+   两层，都只动 opacity / transform（合成器动画，不触发重绘），不用 filter：
+
+   1. .nm-stage__edge —— 静态画框：贴边 1px 亮线。
+      永远不动，保证呼吸到最暗时画框仍然成立。
+   2. .nm-stage__edge-halo —— 呼吸光晕：四边向内衰减的光晕 + 四角加强。
+      最亮时贴在屏边（scale 1），最暗时整体向屏外退一点（scale 1.02）
+      并降到 0.4 不透明度 —— 亮时大、暗时小。
+
+   装饰只作用在屏幕画框上，不进入图表区，不影响读数。
+   尺寸写 1K 基准 px，随 --app-scale 一起缩放。 */
+.nm-stage__edge {
+  position: absolute;
+  inset: 0;
+  z-index: 4; /* 高于暗角(2)与标签层(3)，低于 HUD(5) 与提示(6)，不遮挡控件 */
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(var(--nm-edge-rgb), var(--nm-edge-line));
+}
+
+.nm-stage__edge-halo {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  background:
+    /* 四角：比四边再亮一点，把画框的转角交代清楚 */
+    radial-gradient(circle 150px at 0 0, rgba(var(--nm-edge-rgb), var(--nm-edge-corner)), rgba(var(--nm-edge-rgb), 0) 100%),
+    radial-gradient(circle 150px at 100% 0, rgba(var(--nm-edge-rgb), var(--nm-edge-corner)), rgba(var(--nm-edge-rgb), 0) 100%),
+    radial-gradient(circle 150px at 0 100%, rgba(var(--nm-edge-rgb), var(--nm-edge-corner)), rgba(var(--nm-edge-rgb), 0) 100%),
+    radial-gradient(circle 150px at 100% 100%, rgba(var(--nm-edge-rgb), var(--nm-edge-corner)), rgba(var(--nm-edge-rgb), 0) 100%),
+    /* 四边：贴边最亮，向内快速衰减 */
+    linear-gradient(to right, rgba(var(--nm-edge-rgb), var(--nm-edge-glow)), rgba(var(--nm-edge-rgb), 0.08) 34%, rgba(var(--nm-edge-rgb), 0) 100%)
+      left / var(--nm-edge-width) 100% no-repeat,
+    linear-gradient(to left, rgba(var(--nm-edge-rgb), var(--nm-edge-glow)), rgba(var(--nm-edge-rgb), 0.08) 34%, rgba(var(--nm-edge-rgb), 0) 100%)
+      right / var(--nm-edge-width) 100% no-repeat,
+    linear-gradient(to bottom, rgba(var(--nm-edge-rgb), var(--nm-edge-glow)), rgba(var(--nm-edge-rgb), 0.08) 34%, rgba(var(--nm-edge-rgb), 0) 100%)
+      top / 100% var(--nm-edge-width) no-repeat,
+    linear-gradient(to top, rgba(var(--nm-edge-rgb), var(--nm-edge-glow)), rgba(var(--nm-edge-rgb), 0.08) 34%, rgba(var(--nm-edge-rgb), 0) 100%)
+      bottom / 100% var(--nm-edge-width) no-repeat;
+  box-shadow: inset 0 0 22px rgba(var(--nm-edge-rgb), 0.34);
+  animation: nm-edge-breathe var(--nm-edge-breathe-dur) ease-in-out infinite;
+}
+
+/* 亮时贴在屏边（scale 1），暗时向屏外退（scale 1.02）并降不透明度 */
+@keyframes nm-edge-breathe {
+  0%,
+  100% {
+    opacity: var(--nm-edge-breathe-min);
+    transform: scale(var(--nm-edge-breathe-scale));
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 用户开了「减少动态效果」：光晕停在最亮处，不呼吸 */
+@media (prefers-reduced-motion: reduce) {
+  .nm-stage__edge-halo {
+    animation: none;
+  }
 }
 
 /* ── 标签层 ─────────────────────────────────────────────── */

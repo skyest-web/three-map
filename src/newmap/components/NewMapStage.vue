@@ -13,10 +13,50 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { mapIndex } from "@/api/geometry.js";
+import {
+  Bar3DChart,
+  ChartPanel,
+  DEMO_BAR_DATA,
+  DEMO_LINE_DATA,
+  DEMO_RING_DATA,
+  Line3DChart,
+  Ring3DChart,
+} from "@/chart";
+import { PanelModule, PanelRegion } from "@/components";
 
 import { CFG } from "../config.js";
 import { createNewMap } from "../index.js";
 import "../styles/newmap.css";
+
+/**
+ * 左右两侧的模块区：每侧 2 个子模块。
+ * 外壳统一用 ChartPanel（内部复用 @/components/layout/PanelModule），
+ * 图表本体按 chart 字段分流到 @/chart 里的三个组件。
+ *
+ * ⚠️ data 目前接的是 @/chart 的**演示数据**，不是业务数据；接真实数据前请勿据此出图。
+ */
+const PANEL_REGIONS = [
+  {
+    id: "left",
+    modules: [
+      { id: "l1", title: "分布式新能源容量", chart: "bar", unit: "MW", data: DEMO_BAR_DATA },
+      { id: "l2", title: "分布式新能源发电量", chart: "line", unit: "", data: DEMO_LINE_DATA },
+    ],
+  },
+  {
+    id: "right",
+    modules: [
+      { id: "r1", title: "全油田实时功率曲线", chart: "line", unit: "", data: DEMO_LINE_DATA },
+      { id: "r2", title: "柔性负荷响应数据", chart: "ring", unit: "", data: DEMO_RING_DATA },
+    ],
+  },
+];
+
+/** 图表数据校验结果：开发期打到控制台，接真实数据后换成业务自己的提示 */
+function onValidate({ errors, warnings }) {
+  for (const e of errors) console.warn("[chart] 数据错误：", e);
+  for (const w of warnings) console.warn("[chart] 数据提示：", w);
+}
 
 const hostRef = ref(null);
 const compassRef = ref(null);
@@ -177,6 +217,36 @@ onBeforeUnmount(() => {
   <div class="nm-stage">
     <div ref="hostRef" class="nm-stage__host" />
     <div class="nm-stage__vignette" />
+    <!-- 四边发光：静态画框 + 呼吸光晕（纯装饰，aria 隐藏） -->
+    <div class="nm-stage__edge" />
+    <div class="nm-stage__edge-halo" aria-hidden="true" />
+
+    <!-- 左右侧模块区：外壳统一用 ChartPanel，图表本体按类型分流到 @/chart -->
+    <PanelRegion v-for="r in PANEL_REGIONS" :key="r.id" :side="r.id">
+      <template v-for="(m, i) in r.modules" :key="m.id">
+        <ChartPanel v-if="m.chart" :title="m.title" :unit="m.unit" :index="i">
+          <Bar3DChart
+            v-if="m.chart === 'bar'"
+            :data="m.data"
+            :unit="m.unit"
+            @validate="onValidate"
+          />
+          <Line3DChart
+            v-else-if="m.chart === 'line'"
+            :data="m.data"
+            :unit="m.unit"
+            @validate="onValidate"
+          />
+          <Ring3DChart
+            v-else-if="m.chart === 'ring'"
+            :data="m.data"
+            :unit="m.unit"
+            @validate="onValidate"
+          />
+        </ChartPanel>
+        <PanelModule v-else :title="m.title" :index="i" />
+      </template>
+    </PanelRegion>
 
     <!-- 左上：当前地图 + 状态读数 -->
     <div class="nm-hud nm-title">

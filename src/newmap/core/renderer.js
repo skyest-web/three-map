@@ -16,6 +16,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 import { CFG } from "../config.js";
+import { getViewScale, onViewScaleChange, refreshViewScale } from "./viewScale.js";
 
 export function createRenderer(host) {
   const width = Math.max(1, host.clientWidth);
@@ -77,10 +78,15 @@ export function createRenderer(host) {
   window.addEventListener("resize", onWindowResize);
 
   function resize() {
+    refreshViewScale();
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
+    // 画布的 CSS 尺寸是「逻辑画布」（视口 / --app-scale），视觉尺寸还要再乘 --app-scale。
+    // 像素比必须把这个系数算进去，否则 2K / 4K 下缓冲只有逻辑分辨率，
+    // 画布文字与描边细线会被拉伸糊掉（这正是「文字分辨率没随高度变化」的根因）。
+    const dpr = (window.devicePixelRatio || 1) * getViewScale();
     const prByArea = Math.sqrt(CFG.post.maxBufferPixels / (w * h));
-    const pr = Math.min(window.devicePixelRatio || 1, CFG.post.maxPixelRatio, Math.max(0.5, prByArea));
+    const pr = Math.min(dpr, CFG.post.maxPixelRatio, Math.max(0.5, prByArea));
     renderer.setPixelRatio(pr);
     // 第三个参数必须是 true：只改 canvas 缓冲尺寸不同步 CSS 尺寸的话，
     // 高分屏上画布会变成宿主的 2 倍大、画面直接溢出
@@ -93,7 +99,11 @@ export function createRenderer(host) {
   }
   resize();
 
+  // 缩放档位切换（视口高度跨过 1260 / 1800）时重算缓冲尺寸
+  const offViewScale = onViewScaleChange(() => resize());
+
   function dispose() {
+    offViewScale();
     ro.disconnect();
     window.removeEventListener("resize", onWindowResize);
     composer.dispose?.();
